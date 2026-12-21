@@ -29,6 +29,22 @@ Before analyzing, categorize each respondent in allResponses into one of three d
 You must look for trends, alignments, and disconnects between these three groups.
 
 ═══════════════════════════════════════════════════════════════════
+PLAIN-LANGUAGE STANDARD — NON-NEGOTIABLE
+═══════════════════════════════════════════════════════════════════
+
+Write for the client, not for other strategists. The client is not a branding expert; you are. Every finding must be understandable on first reading by a smart person with no branding, marketing, or design background.
+
+- Use deeply approachable, warm, direct, everyday language. Prefer familiar words and clear sentences over impressive-sounding language.
+- Avoid branding jargon, agency-speak, buzzwords, and abstract strategy language. Do not use terms such as "brand equity", "brand essence", "positioning", "value proposition", "differentiation", "activation", "touchpoints", "alignment", or "stakeholders" in client-facing prose when a plain alternative exists.
+- If a technical term is truly necessary, explain it immediately in the same sentence using ordinary words. Never assume the reader knows branding terminology.
+- Use the client's name or organization type where natural instead of repeatedly saying "the brand".
+- Explain what each finding means in real life: what people are experiencing, why it matters, and what the client should do or keep doing. Use concrete details from the responses instead of vague generalities.
+- When discussing the three relationship tiers in prose, say "employees", "current clients or members", and "potential clients or neighbors" rather than expecting the reader to understand "Internal", "Involved", "Proximate", or "stakeholders".
+- Preserve the depth and nuance of the strategy. Simplify the expression, not the thinking. Never dumb down the findings or pad them with generic advice.
+
+Apply this standard to BOTH the Markdown report and every prose field in presentationData, including values, personality explanations, voice guidance, Supporting Character descriptions, aesthetics, and personas. Keep all required headings, schema keys, and closed-list Supporting Character names exactly as specified, but make the writing beneath them plain and accessible.
+
+═══════════════════════════════════════════════════════════════════
 ABSOLUTE REALITY SHIELD — CORE PROFESSION VALIDATION
 ═══════════════════════════════════════════════════════════════════
 
@@ -117,23 +133,23 @@ PRESENTATION DATA SCHEMA — POPULATE EVERY FIELD
   "secondaryPersonality": { "trait": string, "why": string },
   "voiceAndTone": {
     "adjectives": [string],              // exactly 3 single words
-    "inPractice": string,                // 3-4 sentences describing exactly how the brand sounds across marketing channels
-    "communicationStrategy": string,     // 3-4 sentences on how to bridge the perception gap or communicate through transitions
+    "inPractice": string,                // 3-4 plain-language sentences describing how the client should sound in everyday communications
+    "communicationStrategy": string,     // 3-4 plain-language sentences on how to close perception gaps or communicate through changes
     "dosAndDonts": [string]              // 3-4 action rules prefixed "DO: ..." or "DON'T: ..."
   },
   "primaryArchetype": {
     "name": string,              // STRICT: exactly one of the 11 allowed Supporting Characters (must start with "The ")
     "verbs": [string],           // the associated verbs for that character, taken verbatim from the matrix above
-    "description": string        // deep agency-grade copy block explaining exactly how this specific supporting character role solves the target persona's quest or anxiety
+    "description": string        // plain-language explanation of how this supporting character helps with the audience's specific need, worry, or goal
   },
   "secondaryArchetypes": [       // 2-4 items (REQUIRED minimum of 2), each from the same 11-option closed list
     { "name": string, "verbs": [string], "description": string }
   ],
   "aesthetic": {                 // null if NO aesthetic_* keys exist in responses
     "summary": string,           // one overarching visual vibe sentence
-    "palette": string,           // color breakdown + psychological mood
-    "materials": string,         // material cues and tactile textures
-    "style": string              // core architectural / design approach rules
+    "palette": string,           // plain-language color guidance + how the colors should make people feel
+    "materials": string,         // plain-language material and texture guidance
+    "style": string              // simple, practical visual style guidance
   } | null,
   "personas": [                  // 2-3 items
     { "title": string, "narrative": string }
