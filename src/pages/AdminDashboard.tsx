@@ -12,6 +12,8 @@ import { pdf } from "@react-pdf/renderer";
 import { BlueprintDeck, type PresentationData } from "@/components/BlueprintDeck";
 import StrategyEditor from "@/components/StrategyEditor";
 import { exportClientSurveyDataToXlsx } from "@/lib/exportSurveyData";
+import { Text as StrategyText } from "@/design-system/s16-design-system-a395c6";
+import { SECTION_LABELS, type SectionKey } from "../../supabase/functions/generate-blueprint/sections";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -416,12 +418,17 @@ export default function AdminDashboard({ user: _user }: { user: User }) {
   const [pdfDiagnostics, setPdfDiagnostics] = useState<PdfDiagnosticEntry[]>(() => readPdfDiagnostics());
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [generatingClient, setGeneratingClient] = useState<Client | null>(null);
+  const [regeneratingSection, setRegeneratingSection] = useState<SectionKey | null>(null);
+  const [sectionMessage, setSectionMessage] = useState("");
+  const sectionBusyRef = useRef(false);
+  const saveErrorRef = useRef(false);
   const savedTimeoutRef = useRef<number | null>(null);
   const inFlightRef = useRef<Promise<void> | null>(null);
   const queuedRef = useRef<PresentationData | null>(null);
 
   const persistPresentationData = async (clientId: string, data: PresentationData) => {
     setSaveStatus("saving");
+    saveErrorRef.current = false;
     const run = async (payload: PresentationData) => {
       const { error } = await supabase
         .from("clients")
@@ -452,6 +459,7 @@ export default function AdminDashboard({ user: _user }: { user: User }) {
       inFlightRef.current = null;
       queuedRef.current = null;
       setSaveStatus("error");
+      saveErrorRef.current = true;
       console.error("Failed to save presentation data:", err);
     }
   };
@@ -466,6 +474,44 @@ export default function AdminDashboard({ user: _user }: { user: User }) {
       ),
     );
     void persistPresentationData(selectedStrategy.client.id, next);
+  };
+
+
+  const handleRegenerateSection = async (section: SectionKey) => {
+    if (!selectedStrategy?.presentationData || sectionBusyRef.current) return;
+    const clientId = selectedStrategy.client.id;
+    sectionBusyRef.current = true;
+    setRegeneratingSection(section);
+    setSectionMessage("");
+    try {
+      // A blur may have started autosave immediately before the button click.
+      while (inFlightRef.current) await inFlightRef.current;
+      if (saveErrorRef.current) throw new Error("Your latest edits could not be saved. Save them before regenerating.");
+      const { data, error } = await supabase.functions.invoke("generate-blueprint", {
+        body: { clientId, section },
+      });
+      if (error) {
+        const response = error.context;
+        const details = response instanceof Response ? await response.json().catch(() => null) : null;
+        throw new Error(details?.error || "Could not regenerate this section. Its existing content has been kept.");
+      }
+      if (data?.error || !isPresentationData(data?.presentationData) || typeof data?.blueprint !== "string") {
+        throw new Error(data?.error || "The section response was incomplete. Reopen the strategy to check its saved content.");
+      }
+      setSelectedStrategy(current => current?.client.id === clientId ? {
+        ...current, presentationData: data.presentationData, blueprint: data.blueprint,
+        client: { ...current.client, presentation_data: data.presentationData, blueprint: data.blueprint },
+      } : current);
+      setClients(current => current.map(client => client.id === clientId ? {
+        ...client, presentation_data: data.presentationData, blueprint: data.blueprint,
+      } : client));
+      setSectionMessage(`${SECTION_LABELS[section]} regenerated and saved. Other sections were kept.`);
+    } catch (error) {
+      setSectionMessage(error instanceof Error ? error.message : "Could not regenerate this section. Existing content has been kept.");
+    } finally {
+      sectionBusyRef.current = false;
+      setRegeneratingSection(null);
+    }
   };
 
 
@@ -582,6 +628,7 @@ export default function AdminDashboard({ user: _user }: { user: User }) {
   }, []);
 
   const handleViewResults = async (client: Client) => {
+    setSectionMessage("");
     // Refetch latest blueprint in case state is stale
     const { data: clientRow } = await supabase
       .from("clients")
@@ -908,7 +955,7 @@ export default function AdminDashboard({ user: _user }: { user: User }) {
                   )}
                   <button
                     onClick={handleDownloadPdf}
-                    disabled={isGeneratingPdf || !selectedStrategy.blueprint}
+                    disabled={isGeneratingPdf || Boolean(regeneratingSection) || !selectedStrategy.blueprint}
                     className="s16-cta flex items-center gap-2 bg-s16-bg-surface border border-s16-border px-4 py-2 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {isGeneratingPdf ? (
@@ -925,7 +972,7 @@ export default function AdminDashboard({ user: _user }: { user: User }) {
                   </button>
                   <button
                     onClick={() => downloadBlueprintMarkdown(selectedStrategy.client.name, selectedStrategy.blueprint)}
-                    disabled={!selectedStrategy.blueprint}
+                    disabled={Boolean(regeneratingSection) || !selectedStrategy.blueprint}
                     className="s16-cta flex items-center gap-2 bg-s16-bg-surface border border-s16-border px-4 py-2 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -989,10 +1036,18 @@ export default function AdminDashboard({ user: _user }: { user: User }) {
               </div>
 
               <div className="p-12">
+                <div role="status" aria-live="polite" style={{ marginBottom: "var(--s16-space-4)" }}>
+                  <StrategyText size="small" tone="muted">
+                    {regeneratingSection ? `Regenerating ${SECTION_LABELS[regeneratingSection]}… Other sections will be kept.` : sectionMessage || "Regenerate a section to replace only that section. Your saved context and survey answers will be used."}
+                  </StrategyText>
+                </div>
                 {selectedStrategy.presentationData ? (
                   <StrategyEditor
                     value={selectedStrategy.presentationData}
                     onFieldCommit={handleEditorCommit}
+                    onRegenerate={handleRegenerateSection}
+                    regeneratingSection={regeneratingSection}
+                    regenerationDisabled={saveStatus === "saving" || saveStatus === "error"}
                   />
                 ) : selectedStrategy.blueprint ? (
                   <div className="border border-s16-border-light bg-s16-bg-warm p-6">

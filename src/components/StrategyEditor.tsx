@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
+import { Button } from "@/design-system/s16-design-system-a395c6";
+import { SECTION_LABELS, type SectionKey } from "../../supabase/functions/generate-blueprint/sections";
 import type { PresentationData, PresentationArchetype, PresentationPersona, PresentationValue } from "@/components/BlueprintDeck";
 
 type Path = (string | number)[];
@@ -8,6 +10,9 @@ interface StrategyEditorProps {
   value: PresentationData;
   onFieldCommit: (next: PresentationData) => void; // called on blur (autosave trigger)
   onLocalChange?: (next: PresentationData) => void; // optional optimistic preview
+  onRegenerate?: (section: SectionKey) => void;
+  regeneratingSection?: SectionKey | null;
+  regenerationDisabled?: boolean;
 }
 
 function setIn(obj: any, path: Path, value: any): any {
@@ -147,11 +152,14 @@ function ChipInput({
   );
 }
 
-function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
+function SectionHeader({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-4">
-      <p className="s16-eyebrow text-s16-text-muted mb-2">{eyebrow}</p>
-      <h3 className="font-display text-s16-text text-2xl tracking-tight">{title}</h3>
+    <div className="mb-4" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "var(--s16-space-3)" }}>
+      <div>
+        <p className="s16-eyebrow text-s16-text-muted mb-2">{eyebrow}</p>
+        <h3 className="font-display text-s16-text text-2xl tracking-tight">{title}</h3>
+      </div>
+      {action}
     </div>
   );
 }
@@ -164,7 +172,17 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorProps) {
+export default function StrategyEditor({ value, onFieldCommit, onRegenerate, regeneratingSection, regenerationDisabled }: StrategyEditorProps) {
+  const regenerateAction = (section: SectionKey) => onRegenerate ? (
+    <Button variant="outline" size="sm" withArrow
+      aria-label={`Regenerate ${SECTION_LABELS[section]}`}
+      aria-busy={regeneratingSection === section}
+      disabled={Boolean(regeneratingSection) || regenerationDisabled}
+      onClick={() => onRegenerate(section)}
+    >
+      {regeneratingSection === section ? "Regenerating…" : "Regenerate"}
+    </Button>
+  ) : null;
   const commit = (path: Path, next: any) => {
     onFieldCommit(setIn(value, path, next));
   };
@@ -172,20 +190,27 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
   const emptyAesthetic = { summary: "", palette: "", materials: "", style: "" };
 
   return (
+    <fieldset disabled={Boolean(regeneratingSection)} style={{ border: 0, margin: 0, padding: 0 }}>
     <div className="space-y-12">
       {/* 1. Perception Gap */}
       <section>
-        <SectionHeader eyebrow="01" title="Perception Gap" />
+        <SectionHeader eyebrow="01" title="Perception Gap" action={regenerateAction("perceptionGap")} />
         <div className="space-y-4">
           <div>
-            <FieldLabel>Alignment</FieldLabel>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "var(--s16-space-2)", marginBottom: "var(--s16-space-2)" }}>
+              <FieldLabel>Alignment</FieldLabel>
+              {regenerateAction("alignment")}
+            </div>
             <AutoTextarea
               value={value.perceptionGap?.alignment ?? ""}
               onCommit={(v) => commit(["perceptionGap", "alignment"], v)}
             />
           </div>
           <div>
-            <FieldLabel>Disconnect</FieldLabel>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "var(--s16-space-2)", marginBottom: "var(--s16-space-2)" }}>
+              <FieldLabel>Disconnect</FieldLabel>
+              {regenerateAction("disconnect")}
+            </div>
             <AutoTextarea
               value={value.perceptionGap?.disconnect ?? ""}
               onCommit={(v) => commit(["perceptionGap", "disconnect"], v)}
@@ -196,7 +221,7 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
 
       {/* 2. Core Values */}
       <section>
-        <SectionHeader eyebrow="02" title="Core Values" />
+        <SectionHeader eyebrow="02" title="Core Values" action={regenerateAction("coreValues")} />
         <div className="space-y-3">
           {(value.coreValues ?? []).map((cv, i) => (
             <div key={i} className="border border-s16-border-light p-4 bg-s16-bg">
@@ -238,7 +263,7 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
 
       {/* 3. Key Attributes */}
       <section>
-        <SectionHeader eyebrow="03" title="Key Attributes" />
+        <SectionHeader eyebrow="03" title="Key Attributes" action={regenerateAction("keyAttributes")} />
         <FieldLabel>Pills</FieldLabel>
         <ChipInput
           values={value.keyAttributes?.pills ?? []}
@@ -256,7 +281,7 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
 
       {/* 4. Personality */}
       <section>
-        <SectionHeader eyebrow="04" title="Personality" />
+        <SectionHeader eyebrow="04" title="Personality" action={regenerateAction("personality")} />
         <div className="space-y-6">
           <div>
             <FieldLabel>Primary Trait</FieldLabel>
@@ -289,7 +314,7 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
 
       {/* 5. Voice & Tone */}
       <section>
-        <SectionHeader eyebrow="05" title="Voice & Tone" />
+        <SectionHeader eyebrow="05" title="Voice & Tone" action={regenerateAction("voiceAndTone")} />
         <div className="space-y-4">
           <div>
             <FieldLabel>Adjectives</FieldLabel>
@@ -326,7 +351,7 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
 
       {/* 6. Primary Archetype */}
       <section>
-        <SectionHeader eyebrow="06" title="Primary Archetype" />
+        <SectionHeader eyebrow="06" title="Primary Archetype" action={regenerateAction("primaryArchetype")} />
         <FieldLabel>Character Name</FieldLabel>
         <LineInput
           value={value.primaryArchetype?.name ?? ""}
@@ -342,7 +367,7 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
 
       {/* 7. Secondary Archetypes */}
       <section>
-        <SectionHeader eyebrow="07" title="Secondary Archetypes" />
+        <SectionHeader eyebrow="07" title="Secondary Archetypes" action={regenerateAction("secondaryArchetypes")} />
         <div className="space-y-3">
           {(value.secondaryArchetypes ?? []).map((a, i) => (
             <div key={i} className="border border-s16-border-light p-4 bg-s16-bg">
@@ -385,7 +410,7 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
 
       {/* 8. Personas */}
       <section>
-        <SectionHeader eyebrow="08" title="Personas" />
+        <SectionHeader eyebrow="08" title="Personas" action={regenerateAction("personas")} />
         <div className="space-y-3">
           {(value.personas ?? []).map((p, i) => (
             <div key={i} className="border border-s16-border-light p-4 bg-s16-bg">
@@ -426,7 +451,7 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
 
       {/* 9. Aesthetic */}
       <section>
-        <SectionHeader eyebrow="09" title="Aesthetic (Visual Identity)" />
+        <SectionHeader eyebrow="09" title="Aesthetic (Visual Identity)" action={regenerateAction("aesthetic")} />
         {value.aesthetic ? (
           <div className="space-y-4">
             <div>
@@ -476,5 +501,6 @@ export default function StrategyEditor({ value, onFieldCommit }: StrategyEditorP
         )}
       </section>
     </div>
+    </fieldset>
   );
 }
