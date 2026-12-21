@@ -38,7 +38,7 @@ describe("survey-first blueprint prompt", () => {
   it("requires survey-only findings in both report formats without competing context-priority rules", () => {
     expect(SYSTEM_PROMPT).toContain("For BOTH the Markdown Perception Gap Analysis and presentationData.perceptionGap, use survey answers ONLY");
     expect(SYSTEM_PROMPT).toContain("Do not turn a strategist's concern into a leadership-versus-members disconnect");
-    expect(SYSTEM_PROMPT).toContain("The survey answers do not show a clear gap between these groups.");
+    expect(SYSTEM_PROMPT).toContain("There isn't any strong disconnect present in the survey data.");
     expect(SYSTEM_PROMPT).not.toMatch(/highest-priority signal|weight heavily|Before generating a single word/);
   });
 
@@ -46,6 +46,25 @@ describe("survey-first blueprint prompt", () => {
     expect(SYSTEM_PROMPT).toContain("Keep alignment and disconnect EACH to 1–2 short sentences and at most 60 words");
     expect(SYSTEM_PROMPT).toContain('Never use "strategic perception gap", "brand consistency", "touchpoints"');
     expect(SYSTEM_PROMPT).not.toContain("perceptionGap.alignment and perceptionGap.disconnect must each be a full 3-4 sentence paragraph");
+  });
+
+  it("keeps the no-disconnect instruction even when supplied context describes a conflict", () => {
+    const allResponses = [
+      { role: "Leadership", perception_sincere: 5 },
+      { role: "Member", perception_sincere: 5 },
+    ];
+    const prompt = buildUserPrompt({
+      client,
+      allResponses,
+      clientContext: "Leaders want polish but members dislike it.",
+      supportingContent: "There may be a subtle tension around communications.",
+    });
+    expect(prompt).toContain(JSON.stringify(allResponses, null, 2));
+    const finalInstructions = prompt.slice(prompt.lastIndexOf("Compare the survey answers"));
+    expect(finalInstructions).toContain('using exactly "There isn\'t any strong disconnect present in the survey data."');
+    expect(finalInstructions).toContain("Do not fish for a disconnect, fall back to context, or append a speculative concern");
+    expect(SYSTEM_PROMPT).toContain("Stop after the no-disconnect sentence");
+    expect(SYSTEM_PROMPT).toContain("a complete and valid disconnect finding in BOTH the Markdown report and presentationData.perceptionGap.disconnect");
   });
 
   it("instructs both aesthetic outputs to translate feeling into website choices instead of construction features", () => {
