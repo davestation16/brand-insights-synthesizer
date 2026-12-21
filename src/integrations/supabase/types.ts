@@ -30,6 +30,7 @@ export type Database = {
           supporting_content: string | null
           survey_uid: string
         }
+        ComputedFields: never
         Insert: {
           access_code: string
           blueprint?: string | null
@@ -64,21 +65,22 @@ export type Database = {
       }
       survey_templates: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           entity_type: string
           id: string
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          content?: Json
+          content?: NonNullable<Json>
           entity_type: string
           id?: string
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           entity_type?: string
           id?: string
           updated_at?: string
@@ -95,9 +97,10 @@ export type Database = {
           processed_at: string | null
           respondent_email: string | null
           respondent_name: string | null
-          responses: Json
+          responses: NonNullable<Json>
           submitted_at: string
         }
+        ComputedFields: never
         Insert: {
           access_code: string
           blueprint?: string | null
@@ -106,7 +109,7 @@ export type Database = {
           processed_at?: string | null
           respondent_email?: string | null
           respondent_name?: string | null
-          responses?: Json
+          responses?: NonNullable<Json>
           submitted_at?: string
         }
         Update: {
@@ -117,7 +120,7 @@ export type Database = {
           processed_at?: string | null
           respondent_email?: string | null
           respondent_name?: string | null
-          responses?: Json
+          responses?: NonNullable<Json>
           submitted_at?: string
         }
         Relationships: [
@@ -137,15 +140,16 @@ export type Database = {
           created_by: string | null
           id: string
           name: string
-          payload: Json
+          payload: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
           created_by?: string | null
           id?: string
           name: string
-          payload?: Json
+          payload?: NonNullable<Json>
         }
         Update: {
           category?: string
@@ -153,7 +157,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           name?: string
-          payload?: Json
+          payload?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -164,6 +168,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
