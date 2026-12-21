@@ -47,4 +47,21 @@ describe("survey-first blueprint prompt", () => {
     expect(SYSTEM_PROMPT).toContain('Never use "strategic perception gap", "brand consistency", "touchpoints"');
     expect(SYSTEM_PROMPT).not.toContain("perceptionGap.alignment and perceptionGap.disconnect must each be a full 3-4 sentence paragraph");
   });
+
+  it("instructs both aesthetic outputs to translate feeling into website choices instead of construction features", () => {
+    expect(SYSTEM_PROMPT).toContain("Apply this translation to BOTH the Markdown Visual & Aesthetic Projection section and every presentationData.aesthetic field");
+    expect(SYSTEM_PROMPT).toContain("Craftsman architecture and exposed timbers can suggest a down-to-earth, DIY sensibility");
+    expect(SYSTEM_PROMPT).toContain("It does NOT mean recommending timber beams, construction materials, or a wood-grain background");
+    expect(SYSTEM_PROMPT).toContain("The aesthetic.materials field describes the visual treatment of digital surfaces");
+    expect(SYSTEM_PROMPT).not.toContain("// plain-language material and texture guidance");
+  });
+
+  it("preserves selections as evidence while requesting a separate, qualified aesthetic interpretation", () => {
+    const allResponses = [{ aesthetic_architecture: "Craftsman", aesthetic_material: "Wood" }];
+    const prompt = buildUserPrompt({ client, allResponses, clientContext: "", supportingContent: "" });
+    expect(prompt).toContain(JSON.stringify(allResponses, null, 2));
+    expect(prompt).toContain("interpret the feeling behind the combined selections and translate it into website direction");
+    expect(SYSTEM_PROMPT).toContain("Separate observation from interpretation");
+    expect(SYSTEM_PROMPT).toContain("Examples above are illustrations, not a fixed recipe for every client");
+  });
 });

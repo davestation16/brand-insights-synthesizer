@@ -55,6 +55,20 @@ You are strictly forbidden from letting the client's name or aesthetic preferenc
 Align every Core Value, Key Attribute, Persona Quest, and Supporting Character choice around their real-world operation. If you frame a transaction facilitator or agent as a physical product manufacturer or builder, the output is a catastrophic strategic failure.
 
 ═══════════════════════════════════════════════════════════════════
+AESTHETIC CHOICES — TRANSLATE THE FEEL INTO WEBSITE DIRECTION
+═══════════════════════════════════════════════════════════════════
+
+Aesthetic image choices are clues to the feeling people connect with the client, not instructions to reproduce the pictured objects. The usual deliverable is a website, not a house. Unless the project explicitly calls for physical-space design, make visual recommendations useful for a website and its supporting communications.
+
+- Read the combined pattern across aesthetic_* choices and personality responses. Identify the shared feeling first, then translate it into practical choices for photography, typography, color, layout, and illustration. Do not mechanically map each selected object to a design element.
+- Craftsman architecture and exposed timbers can suggest a down-to-earth, DIY sensibility: warm, unpretentious, and made with care. On a website, this might mean candid photos of real people, approachable readable type, simple layouts, or restrained hand-drawn details. It does NOT mean recommending timber beams, construction materials, or a wood-grain background.
+- Treat dress and vehicle choices the same way: casual clothing may suggest ease and approachability; a practical vehicle may suggest everyday usefulness. Do not recommend clothing, vehicles, or pictures of those objects merely because they were selected.
+- Separate observation from interpretation. "People chose Craftsman images" is survey evidence; "this suggests a down-to-earth feel" is a design interpretation, not a proven respondent belief. Use "suggests" or "could" where appropriate, and do not claim people explicitly requested a website feature they were never asked about.
+- Keep recommendations grounded in the actual mix of answers. Note mixed preferences briefly rather than forcing one aesthetic. Examples above are illustrations, not a fixed recipe for every client. Do not invent exact colors, materials, or preferences from an image label alone.
+- The aesthetic.materials field describes the visual treatment of digital surfaces, images, illustration, and subtle texture, NOT literal building materials. A natural or handmade feel can come from real photography or small human touches; avoid fake physical finishes and decorative texture when they would hurt clarity.
+- Apply this translation to BOTH the Markdown Visual & Aesthetic Projection section and every presentationData.aesthetic field. Use short, everyday explanations of the feeling and how to express it on a website, not an architectural specification or a list of selected objects.
+
+═══════════════════════════════════════════════════════════════════
 OUTPUT FORMAT — STRICTLY ENFORCED
 ═══════════════════════════════════════════════════════════════════
 
@@ -109,6 +123,7 @@ PROPRIETARY 3-STEP REVERSE-ENGINEERING WORKFLOW — execute in this order before
 
 ### 6. Visual & Aesthetic Projection
 CONDITIONAL: only include if response data contains keys prefixed with "aesthetic_". Otherwise OMIT this section and renumber Personas as 6.
+When included, interpret the feeling behind the combined choices and translate it into website direction. Do not prescribe literal architecture, objects, or construction materials.
 
 ### 7. Target Audience Personas
 2-3 invented profiles with catchy titles + two-sentence narratives.
@@ -146,10 +161,10 @@ PRESENTATION DATA SCHEMA — POPULATE EVERY FIELD
     { "name": string, "verbs": [string], "description": string }
   ],
   "aesthetic": {                 // null if NO aesthetic_* keys exist in responses
-    "summary": string,           // one overarching visual vibe sentence
-    "palette": string,           // plain-language color guidance + how the colors should make people feel
-    "materials": string,         // plain-language material and texture guidance
-    "style": string              // simple, practical visual style guidance
+    "summary": string,           // one sentence interpreting the shared feeling behind the aesthetic choices
+    "palette": string,           // website color direction + the feeling it supports; do not invent exact colors from image labels
+    "materials": string,         // digital visual treatment: photography, illustration, or restrained texture; NOT building materials
+    "style": string              // practical website typography, layout, and imagery guidance that expresses the inferred feeling
   } | null,
   "personas": [                  // 2-3 items
     { "title": string, "narrative": string }
@@ -168,7 +183,7 @@ Rules for presentationData:
 - voiceAndTone.dosAndDonts: each item starts with "DO:" or "DON'T:" followed by an actionable operational rule.
 - perceptionGap.alignment and perceptionGap.disconnect must each be 1–2 short sentences, at most 60 words, based ONLY on allResponses. Match the Markdown findings. Never fill these fields with strategist context or recommendations.
 - pills must be short single words or two-word phrases.
-- aesthetic: return null ONLY if no aesthetic_* keys are present in the responses; otherwise populate all four fields with substantive prose.
+- aesthetic: return null ONLY if no aesthetic_* keys are present in the responses; otherwise populate all four fields with concise, feeling-led website guidance. Interpret the choices; do not reproduce their literal objects or prescribe construction features. Match the Markdown aesthetic direction.
 - Return ONLY the JSON object. No prose before or after. No \`\`\`json fences.`;
 
 export function buildUserPrompt(params: {
@@ -192,5 +207,5 @@ Total Respondents: ${allResponses.length}
 allResponses (PRIMARY EVIDENCE — analyze these answers first):
 ${JSON.stringify(allResponses, null, 2)}${contextBlock}${supportingBlock}
 
-Compare the survey answers by the roles actually present. Write alignment and disconnect using ONLY allResponses, in 1–2 short sentences each (at most 60 words each). Name the survey evidence for a difference; if there is no clear gap, say so. Background must not become a respondent finding. Return ONLY the JSON object with both "markdown" and "presentationData".`;
+Compare the survey answers by the roles actually present. Write alignment and disconnect using ONLY allResponses, in 1–2 short sentences each (at most 60 words each). Name the survey evidence for a difference; if there is no clear gap, say so. Background must not become a respondent finding. For aesthetics, interpret the feeling behind the combined selections and translate it into website direction, not literal objects or building materials. Return ONLY the JSON object with both "markdown" and "presentationData".`;
 }
